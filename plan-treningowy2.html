@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mój plan treningowy 💗</title>
+  <style>
+    /* Czcionka systemowa + delikatny wygląd */
+    :root{
+      --bg:#fff5f8;
+      --accent:#ff9eb5;
+      --accent-2:#ffd6e0;
+      --card:#ffffff;
+      --muted:#7a6b72;
+      --success:#bfeecf;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      padding:28px;
+      font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:#3b3740;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      min-height:100vh;
+    }
+
+    h1{
+      color:var(--accent);
+      margin:0 0 18px 0;
+      font-size:1.9rem;
+      letter-spacing:0.4px;
+    }
+
+    .container{
+      width:100%;
+      max-width:760px;
+    }
+
+    /* WEEK PROGRESS */
+    .week-progress{
+      background:#fff;
+      border-radius:14px;
+      padding:14px;
+      box-shadow:0 6px 20px rgba(255,155,180,0.08);
+      margin-bottom:16px;
+    }
+    .progress-row{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .progress-title{ font-weight:600; color:var(--accent); }
+    .progress-bar-wrap{
+      flex:1;
+      background:var(--accent-2);
+      height:14px;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow: inset 0 -2px 6px rgba(255,255,255,0.6);
+    }
+    .progress-bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent), #ffbfd0);
+      transition: width 300ms ease;
+    }
+    .progress-percent{
+      min-width:44px;
+      text-align:right;
+      font-weight:600;
+      color:var(--muted);
+    }
+
+    /* DAY CARDS */
+    .day-card{
+      background:var(--card);
+      border-radius:16px;
+      padding:12px;
+      margin-bottom:12px;
+      box-shadow:0 6px 18px rgba(255,155,180,0.06);
+      transition:transform .18s ease, box-shadow .18s ease;
+      border:2px solid transparent;
+    }
+    .day-card.done {
+      border-color: rgba(160, 227, 189, 0.7);
+      box-shadow: 0 8px 20px rgba(160,227,189,0.08);
+    }
+    .day-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+      cursor:pointer;
+    }
+    .day-name{
+      color:var(--accent);
+      font-weight:700;
+      font-size:1.05rem;
+    }
+    .chev{ color:#ff7fa0; font-size:1.1rem; }
+
+    .day-content{
+      margin-top:10px;
+      display:none;
+      animation:fadeIn .22s ease;
+    }
+    @keyframes fadeIn{ from {opacity:0; transform: translateY(-6px)} to {opacity:1; transform:none} }
+
+    textarea{
+      width:100%;
+      min-height:84px;
+      border-radius:10px;
+      border:1px solid var(--accent-2);
+      padding:9px;
+      resize:none;
+      background:#fff9fa;
+      font-size:0.95rem;
+      color:#3b3740;
+    }
+
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+
+    .label{ color:var(--accent); font-weight:600; font-size:0.92rem; }
+
+    input[type="range"]{
+      -webkit-appearance:none;
+      appearance:none;
+      width:220px;
+      height:6px;
+      border-radius:6px;
+      background:var(--accent-2);
+      outline:none;
+      accent-color: var(--accent);
+    }
+    input[type="range"]::-webkit-slider-thumb{
+      -webkit-appearance:none;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:var(--accent);
+      box-shadow: 0 2px 6px rgba(255,150,170,0.45);
+    }
+
+    .percent-display{
+      min-width:48px;
+      text-align:right;
+      font-weight:700;
+      color:#5a4f56;
+    }
+
+    .done-btn{
+      border:0;
+      background:linear-gradient(180deg,#fff,#fff);
+      padding:8px 12px;
+      border-radius:12px;
+      box-shadow:0 6px 18px rgba(255,155,180,0.06);
+      cursor:pointer;
+      font-weight:700;
+      color:var(--accent);
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    .done-btn.checked{
+      background: linear-gradient(180deg,#eaffef,#d7ffea);
+      color:#1b7f4a;
+      box-shadow:0 8px 20px rgba(160,227,189,0.12);
+    }
+
+    .meta{
+      font-size:0.85rem;
+      color:var(--muted);
+      margin-top:8px;
+    }
+
+    /* mobile tweaks */
+    @media (max-width:520px){
+      input[type="range"]{ width:160px; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💖 Plan treningowy Bocika</h1>
+
+    <div class="week-progress">
+      <div class="progress-row">
+        <div class="progress-title">Postęp tygodnia</div>
+        <div class="progress-bar-wrap" aria-hidden="true">
+          <div id="weekBar" class="progress-bar"></div>
+        </div>
+        <div id="weekPercent" class="progress-percent">0%</div>
+      </div>
+      <div class="meta">Średnia procentowa z dni tygodnia. Zaznacz "✅ Zrobione" lub przesuń suwak, żeby zaktualizować.</div>
+    </div>
+
+    <div id="week"></div>
+  </div>
+
+  <script>
+    // Dane dni + wypełniony plan
+    const dni = [
+      {
+        name: "Poniedziałek",
+        plan: "Plecy i odcinek lędźwiowy + krótki stretching\n→ Skup się na mięśniach dolnych pleców i wzmacnianiu postawy.\n→ Na końcu rozciąganie kręgosłupa i nóg."
+      },
+      {
+        name: "Wtorek",
+        plan: "Brzuch (ABS) + lekkie cardio\n→ Zarys mięśni brzucha, lekkie ćwiczenia na talię.\n→ 10–15 min cardio, żeby pobudzić spalanie tłuszczyku."
+      },
+      {
+        name: "Środa",
+        plan: "Nogi i pośladki (uda, stabilizacja)\n→ Wzmocnienie ud, wewnętrzne i zewnętrzne partie, pośladki dla równowagi.\n→ Na koniec rozciąganie nóg."
+      },
+      {
+        name: "Czwartek",
+        plan: "Bieganie (lekki jogging lub interwały)\n→ 20–30 minut (dla początkujących 15–20 min wystarczy).\n→ Możesz zakończyć lekkim stretchingiem."
+      },
+      {
+        name: "Piątek",
+        plan: "Plecy i brzuch (stabilizacja + core)\n→ Połączenie ćwiczeń na odcinek lędźwiowy i mięśnie głębokie brzucha.\n→ Wzmocni środek ciała i pomoże utrzymać prostą sylwetkę."
+      },
+      {
+        name: "Sobota",
+        plan: "Bieganie lub dłuższe cardio + nogi\n→ Połącz 20–30 min biegu z krótkim zestawem na uda.\n→ Na końcu rozciąganie i relaks."
+      },
+      {
+        name: "Niedziela",
+        plan: "Regeneracja / stretching / joga\n→ Odpoczynek, rozciąganie całego ciała, oddech i relaks."
+      }
+    ];
+
+    const weekDiv = document.getElementById('week');
+    const STORAGE_KEY = 'planData_v1_bocik';
+
+    // Pobierz dane z localStorage lub stwórz domyślne
+    const savedAll = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    const data = savedAll || {};
+
+    function saveAndUpdate(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateWeeklyProgress();
+    }
+
+    // Inicjalizacja kart dni
+    dni.forEach(d => {
+      // utwórz elementy
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      const header = document.createElement('div');
+      header.className = 'day-header';
+      header.innerHTML = `<div class="day-name">${d.name}</div><div class="chev">⯆</div>`;
+
+      const content = document.createElement('div');
+      content.className = 'day-content';
+
+      const ta = document.createElement('textarea');
+      ta.value = (data[d.name] && data[d.name].text) ? data[d.name].text : d.plan;
+      ta.placeholder = "Zapisz swój plan ćwiczeń na ten dzień...";
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+
+      const lbl = document.createElement('div'); lbl.className='label'; lbl.textContent = 'Procent:';
+      const slider = document.createElement('input'); slider.type='range'; slider.min=0; slider.max=100; slider.value = (data[d.name] && data[d.name].progress !== undefined) ? data[d.name].progress : 0;
+      const percent = document.createElement('div'); percent.className='percent-display'; percent.textContent = slider.value + '%';
+
+      const doneBtn = document.createElement('button');
+      doneBtn.className = 'done-btn';
+      doneBtn.textContent = '✅ Zrobione';
+
+      // restore done state
+      if (data[d.name] && data[d.name].done) {
+        doneBtn.classList.add('checked');
+        card.classList.add('done');
+      }
+
+      // eventy
+      header.addEventListener('click', () => {
+        content.style.display = content.style.display === 'block' ? 'none' : 'block';
+      });
+
+      ta.addEventListener('input', () => {
+        if (!data[d.name]) data[d.name] = {};
+        data[d.name].text = ta.value;
+        saveAndUpdate();
+      });
+
+      slider.addEventListener('input', () => {
+        percent.textContent = slider.value + '%';
+        if (!data[d.name]) data[d.name] = {};
+        data[d.name].progress = Number(slider.value);
+        // automatycznie odznacz "done" jeśli suwak < 100
+        if (data[d.name].done && Number(slider.value) < 100) {
+          data[d.name].done = false;
+          doneBtn.classList.remove('checked');
+          card.classList.remove('done');
+        }
+        saveAndUpdate();
+      });
+
+      doneBtn.addEventListener('click', () => {
+        if (!data[d.name]) data[d.name] = {};
+        // toggle
+        data[d.name].done = !data[d.name].done;
+        if (data[d.name].done) {
+          doneBtn.classList.add('checked');
+          card.classList.add('done');
+          slider.value = 100;
+          percent.textContent = '100%';
+          data[d.name].progress = 100;
+        } else {
+          doneBtn.classList.remove('checked');
+          card.classList.remove('done');
+          // gdy odznaczasz, ustawiamy 0 (możesz potem ręcznie ustawić suwak)
+          slider.value = 0;
+          percent.textContent = '0%';
+          data[d.name].progress = 0;
+        }
+        saveAndUpdate();
+      });
+
+      // Append
+      controls.appendChild(lbl);
+      controls.appendChild(slider);
+      controls.appendChild(percent);
+      controls.appendChild(doneBtn);
+
+      content.appendChild(ta);
+      content.appendChild(controls);
+
+      card.appendChild(header);
+      card.appendChild(content);
+      weekDiv.appendChild(card);
+    });
+
+    // Obliczanie i wyświetlanie postępu tygodnia
+    const weekBar = document.getElementById('weekBar');
+    const weekPercent = document.getElementById('weekPercent');
+
+    function updateWeeklyProgress(){
+      // sumuj progress wszystkich dni (0..100)
+      let total = 0;
+      dni.forEach(d => {
+        const entry = data[d.name];
+        const prog = entry && typeof entry.progress === 'number' ? entry.progress : 0;
+        total += prog;
+      });
+      const avg = Math.round(total / dni.length);
+      weekBar.style.width = avg + '%';
+      weekPercent.textContent = avg + '%';
+    }
+
+    // Jeśli nic nie było w storage, wypełnij defaulty (tekst już w textarea, ale zapisz strukturę)
+    dni.forEach(d => {
+      if (!data[d.name]) {
+        data[d.name] = {
+          text: d.plan,
+          progress: 0,
+          done: false
+        };
+      } else {
+        // ensure numeric
+        data[d.name].progress = Number(data[d.name].progress || 0);
+        data[d.name].text = data[d.name].text || d.plan;
+        data[d.name].done = !!data[d.name].done;
+      }
+    });
+    saveAndUpdate();
+
+    // Na start ustaw animacje/progress
+    updateWeeklyProgress();
+
+  </script>
+</body>
+</html>
